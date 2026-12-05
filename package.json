@@ -6,11 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm tsgo && pnpm vite build",
+    "build": "pnpm tsc && pnpm vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
-    "@typescript/native-preview": "latest",
+    "typescript": "^7.0.2",
     "@webgpu/types": "^0.1.74",
     "vite": "^8.4.1"
   },
