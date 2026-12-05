@@ -11,8 +11,8 @@
   },
   "devDependencies": {
     "@typescript/native-preview": "latest",
-    "@webgpu/types": "^0.1.72",
-    "vite": "^8.2.2"
+    "@webgpu/types": "^0.1.74",
+    "vite": "^8.4.1"
   },
-  "packageManager": "pnpm@11.1.2"
+  "packageManager": "pnpm@12.4.1"
 }
