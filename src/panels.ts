@@ -73,6 +73,7 @@ export function createPanels(ballPark: BallPark) {
   structureButton(`pentagonal (${sumFormula('T5H30O5')})`, '/toroids/pentagonal')
   structureButton(`hexagonal* (${sumFormula('T6H36O6')})`, '/toroids/hexagonal_flat')
   structureButton(`octagonal (${sumFormula('P8H36O4')})`, '', () => ballPark.loadTorus())
+  structureButton(`icosahedral (${sumFormula('P12H36S12')})`, '/toroids/icosahedral/P12H36S12')
 
   //
   title('curiosities')
