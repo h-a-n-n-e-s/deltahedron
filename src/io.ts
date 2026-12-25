@@ -32,6 +32,25 @@ export const readFile = async (call: (data: ArrayBuffer) => void) => {
   reader.readAsArrayBuffer(file)
 }
 
+const directoryStore = (mode: IDBTransactionMode) =>
+  new Promise<IDBObjectStore>((resolve, reject) => {
+    const request = indexedDB.open('deltahedron')
+    request.onupgradeneeded = () => request.result.createObjectStore('directory')
+    request.onsuccess = () =>
+      resolve(request.result.transaction('directory', mode).objectStore('directory'))
+    request.onerror = () => reject(request.error)
+  })
+
+export const storeDirectory = async (directory: FileSystemDirectoryHandle) =>
+  (await directoryStore('readwrite')).put(directory, 'latest')
+
+export const storedDirectory = async () => {
+  const request = (await directoryStore('readonly')).get('latest')
+  return new Promise<FileSystemDirectoryHandle | undefined>((resolve) => {
+    request.onsuccess = () => resolve(request.result)
+  })
+}
+
 export function exportSTL(triangleVertices: F32Arr) {
   const triangleCount = triangleVertices.length / 9
 

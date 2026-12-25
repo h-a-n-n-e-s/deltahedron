@@ -1,5 +1,6 @@
 import { BallPark } from './ballPark'
 import { enableTooltips, sumFormula, tooltip } from './display'
+import { storedDirectory, storeDirectory } from './io'
 import { PushButton, SwitchButton } from './ui'
 
 export function createPanels(ballPark: BallPark) {
@@ -87,7 +88,7 @@ export function createPanels(ballPark: BallPark) {
   //
   //
   //
-  const dataPanel = new Panel('data', SHORT_WINDOW_HEIGHT)
+  const dataPanel = new Panel('data')
 
   const loadButton = new PushButton('load')
   loadButton.onPush(async () => await ballPark.loadData())
@@ -109,6 +110,64 @@ export function createPanels(ballPark: BallPark) {
     170,
     'Save an .stl file of the current structure in Downloads.'
   )
+
+  const folderButton = new PushButton('open folder')
+  dataPanel.div.appendChild(folderButton.button)
+  tooltip(folderButton.button, -190, 0, 170, 'Browse the structures of a folder.')
+
+  const directoryTree = document.createElement('div')
+  directoryTree.className = 'directoryTree'
+  dataPanel.div.appendChild(directoryTree)
+
+  let selectedFile: HTMLElement | undefined
+
+  const listDirectory = async (directory: FileSystemDirectoryHandle, parent: HTMLElement) => {
+    const entries = await Array.fromAsync(directory.values())
+    entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+
+    for (const entry of entries) {
+      if (entry.name.startsWith('.')) continue
+
+      if (entry.kind === 'directory') {
+        const folder = document.createElement('details')
+        folder.appendChild(document.createElement('summary')).textContent = entry.name
+        folder.addEventListener('toggle', () => listDirectory(entry, folder), { once: true })
+        parent.appendChild(folder)
+      } else {
+        const file = document.createElement('div')
+        file.textContent = entry.name
+        file.onclick = async () => {
+          ballPark.loadBuffer(await (await entry.getFile()).arrayBuffer())
+          selectedFile?.classList.remove('selected')
+          selectedFile = file
+          dataPanel.staysOpen = true
+          file.classList.add('selected')
+        }
+        parent.appendChild(file)
+      }
+    }
+  }
+
+  const showDirectory = (directory: FileSystemDirectoryHandle) => {
+    directoryTree.replaceChildren()
+    listDirectory(directory, directoryTree)
+  }
+
+  folderButton.onPush(async () => {
+    let directory = await storedDirectory()
+
+    if (!directory || (await directory.queryPermission()) === 'granted') {
+      directory = await window.showDirectoryPicker().catch(() => undefined)
+      if (!directory) return
+      await storeDirectory(directory)
+    } else if ((await directory.requestPermission()) !== 'granted') return
+
+    showDirectory(directory)
+  })
+
+  storedDirectory().then(async (directory) => {
+    if (directory && (await directory.queryPermission()) === 'granted') showDirectory(directory)
+  })
 
   //
   //
@@ -251,6 +310,7 @@ export function createPanels(ballPark: BallPark) {
 class Panel {
   div: HTMLDivElement
   button: HTMLButtonElement
+  staysOpen = false
 
   static latest: Panel
 
@@ -267,7 +327,7 @@ class Panel {
       window.addEventListener('pointerdown', (e) => {
         const target = e.target as HTMLElement
         // If no panel is active, do nothing
-        if (!Panel.activePanel) return
+        if (!Panel.activePanel || Panel.activePanel.staysOpen) return
 
         // If clicked inside the active panel, do nothing (allow interaction)
         if (Panel.activePanel.div.contains(target)) return
@@ -325,6 +385,7 @@ class Panel {
   // Closes whatever is currently open
   private static closeActive() {
     if (Panel.activePanel) {
+      Panel.activePanel.staysOpen = false
       Panel.activePanel.div.style.visibility = 'hidden'
       Panel.activePanel.button.classList.replace('switchButtonOn', 'switchButtonOff')
       Panel.activePanel = null

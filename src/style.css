@@ -241,6 +241,25 @@ svg > path {
 .panelTitle {
   font-size: 20px;
 }
+.directoryTree {
+  margin: 20px 25px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.directoryTree details > * {
+  margin-left: 15px;
+}
+.directoryTree details > summary {
+  margin-left: 0;
+}
+.directoryTree div:hover,
+.directoryTree summary:hover {
+  background-color: var(--sbc);
+}
+.directoryTree .selected {
+  background-color: var(--bc);
+  color: var(--bbc);
+}
 .panelText {
   margin-top: 0;
   padding: 2em;

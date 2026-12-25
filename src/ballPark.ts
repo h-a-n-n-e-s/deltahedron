@@ -455,10 +455,12 @@ export class BallPark {
   }
 
   loadData = async () => {
-    await readFile((data: ArrayBuffer) => {
-      const [he, pos] = this.halfEdgesAndVertPos(data)
-      this.setStructure(he, pos)
-    })
+    await readFile(this.loadBuffer)
+  }
+
+  loadBuffer = (data: ArrayBuffer) => {
+    const [he, pos] = this.halfEdgesAndVertPos(data)
+    this.setStructure(he, pos)
   }
 
   loadDataFile = async (fileName: string) => {
@@ -469,8 +471,7 @@ export class BallPark {
     const path = `/data/${fileName}`
 
     await loadFromPublic(path, (data) => {
-      const [he, pos] = this.halfEdgesAndVertPos(data)
-      this.setStructure(he, pos)
+      this.loadBuffer(data)
       console.log(`File loaded from ${fileName}`)
     })
 
